@@ -23,6 +23,12 @@ bt_server:
       bounds<>: [1, 49151]
     }
   }
+  groot2_bind_address: {
+    type: string,
+    default_value: "*",
+    read_only: true,
+    description: "Interface the Groot2 publisher listens on: an IPv4 address (\"127.0.0.1\" for local connections only), an interface name, or \"*\" for all interfaces. The Groot2 protocol has no authentication. Needs BehaviorTree.CPP 4.11 or newer; older versions always listen on all interfaces.",
+  }
   plugins: {
     type: string_array,
     default_value: [],

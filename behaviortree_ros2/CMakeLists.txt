@@ -43,6 +43,11 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
     bt_executor_parameters
 )
 
+# Groot2Publisher(tree, port, bind_address) exists since BehaviorTree.CPP 4.11.0
+if(behaviortree_cpp_VERSION VERSION_GREATER_EQUAL "4.11.0")
+  target_compile_definitions(${PROJECT_NAME} PRIVATE BTCPP_GROOT2_HAS_BIND_ADDRESS)
+endif()
+
 
 ######################################################
 # INSTALL

@@ -199,8 +199,18 @@ void TreeExecutionServer::execute(
     // call user defined function after the tree has been created
     onTreeCreated(p_->tree);
     p_->groot_publisher.reset();
+#ifdef BTCPP_GROOT2_HAS_BIND_ADDRESS
+    p_->groot_publisher = std::make_shared<BT::Groot2Publisher>(
+        p_->tree, p_->params.groot2_port, p_->params.groot2_bind_address);
+#else
+    if(p_->params.groot2_bind_address != "*")
+    {
+      RCLCPP_WARN(kLogger, "groot2_bind_address is ignored: BehaviorTree.CPP < 4.11 "
+                           "always listens on all interfaces");
+    }
     p_->groot_publisher =
         std::make_shared<BT::Groot2Publisher>(p_->tree, p_->params.groot2_port);
+#endif
 
     // Loop until the tree is done or a cancel is requested
     const auto period =

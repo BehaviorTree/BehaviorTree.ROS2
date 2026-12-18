@@ -186,6 +186,10 @@ void TreeExecutionServer::execute(
     executeRegistration();
   }
 
+  // Set once the tree of this goal exists: an exception after that point
+  // must halt it.
+  bool tree_created = false;
+
   // Loop until something happens with ROS or the node completes
   try
   {
@@ -193,6 +197,7 @@ void TreeExecutionServer::execute(
     auto root_blackboard = BT::Blackboard::create(p_->global_blackboard);
 
     p_->tree = p_->factory.createTree(goal->target_tree, root_blackboard);
+    tree_created = true;
     p_->tree_name = goal->target_tree;
     p_->payload = goal->payload;
 
@@ -264,6 +269,21 @@ void TreeExecutionServer::execute(
   {
     action_result->return_message = std::string("Behavior Tree exception:") + ex.what();
     RCLCPP_ERROR(kLogger, action_result->return_message.c_str());
+    if(tree_created)
+    {
+      // Halt the tree so that RUNNING nodes stop what they started (a RosActionNode
+      // cancels its goal) and loggers, Groot2 included, see them leave RUNNING.
+      try
+      {
+        p_->tree.haltTree();
+      }
+      catch(const std::exception& halt_ex)
+      {
+        RCLCPP_ERROR(kLogger, "Exception while halting the tree: %s", halt_ex.what());
+      }
+      BT::NodeStatus failure = BT::NodeStatus::FAILURE;
+      action_result->node_status = ConvertNodeStatus(failure);
+    }
     goal_handle->abort(action_result);
     return;
   }
